@@ -298,7 +298,7 @@ myapp -format <TAB>        # shows: json yaml xml
 ### Enable zsh Completion
 
 ```zsh
-# Add to ~/.zshrc (before or after compinit; it registers once compinit has run)
+# Add to ~/.zshrc (before or after compinit; without one, it runs compinit -i itself)
 eval "$(myapp -completion-script zsh)"
 ```
 

@@ -26,8 +26,11 @@ const LineEnv = "AUTOCLI_LINE"
 // cursor in AUTOCLI_LINE, which bash cannot give.
 //
 // It works whether it is evaluated before or after compinit: without
-// compdef yet, it registers at the first prompt, and if compinit has
-// still not run by then it says so instead of completing nothing.
+// compdef yet, it registers at the first prompt. If nothing has started
+// zsh's completion system by then (a stock ~/.zshrc, as on a new Mac), it
+// starts it with compinit -i, which never stops to ask about an insecure
+// directory in $fpath (it skips the directory), so Tab works with no step
+// but the eval.
 func (cmd *Command) GenerateZshCompletionScript() string {
 	return strings.ReplaceAll(zshCompletionScript, "__AUTOCLI_PROG__", filepath.Base(os.Args[0]))
 }
@@ -73,10 +76,15 @@ typeset -gaU _autocli_zsh_pending
 _autocli_zsh_pending+=(__AUTOCLI_PROG__)
 
 _autocli_zsh_register() {
+    if (( ! $+functions[compdef] )); then
+        # Nothing started zsh's completion system (a stock ~/.zshrc):
+        # start it. -i skips an insecure $fpath directory without asking.
+        autoload -Uz compinit && compinit -i
+    fi
     if (( $+functions[compdef] )); then
         compdef _autocli_zsh_complete $_autocli_zsh_pending
     else
-        print -u2 "autocli: Tab completion for $_autocli_zsh_pending needs zsh's completion system: add 'autoload -Uz compinit && compinit' to ~/.zshrc"
+        print -u2 "autocli: Tab completion for $_autocli_zsh_pending could not start zsh's completion system (compinit)"
     fi
     _autocli_zsh_pending=()
     add-zsh-hook -d precmd _autocli_zsh_register
@@ -86,7 +94,7 @@ if (( $+functions[compdef] )); then
     _autocli_zsh_register
 else
     # compinit has not run yet: register at the first prompt, by which
-    # time a ~/.zshrc that runs it later has done so.
+    # time a ~/.zshrc that runs it later has done so (or start it then).
     autoload -Uz add-zsh-hook
     add-zsh-hook precmd _autocli_zsh_register
 fi

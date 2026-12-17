@@ -199,7 +199,7 @@ sys.stdout.write(out)
 // TestZshCompletionPTY is the real test: an interactive zsh with the
 // script evaluated after compinit, and before it, completes a flag's
 // values, inside a <(…), and sees the pipeline through AUTOCLI_LINE;
-// with no compinit at all it says so.
+// with no compinit at all it starts one that does not stop to ask.
 func TestZshCompletionPTY(t *testing.T) {
 	if _, err := exec.LookPath("zsh"); err != nil {
 		t.Skip("zsh not installed")
@@ -226,8 +226,11 @@ func TestZshCompletionPTY(t *testing.T) {
 	}
 
 	orders := map[string]string{
-		// No compinit at all: the script says so at the first prompt.
-		"no-compinit":    "eval \"$(demo -completion-script zsh)\"\n",
+		// No compinit at all (a stock ~/.zshrc): the script starts it.
+		"no-compinit": "eval \"$(demo -completion-script zsh)\"\n",
+		// …even with an insecure directory in $fpath, where a plain
+		// compinit would stop and ask.
+		"no-compinit-insecure-fpath": "mkdir -p $ZDOTDIR/insecure && chmod 777 $ZDOTDIR/insecure\nfpath=($ZDOTDIR/insecure $fpath)\neval \"$(demo -completion-script zsh)\"\n",
 		"compinit-first": "autoload -Uz compinit && compinit -u -D\neval \"$(demo -completion-script zsh)\"\n",
 		"compinit-after": "eval \"$(demo -completion-script zsh)\"\nautoload -Uz compinit && compinit -u -D\n",
 	}
@@ -247,11 +250,7 @@ func TestZshCompletionPTY(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(zdot, ".zshrc"), []byte(zshrc), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		run := cases
-		if order == "no-compinit" {
-			run = []struct{ name, text, want string }{{"says-so", "demo -color gr", "Tab completion for demo needs zsh's completion system"}}
-		}
-		for _, c := range run {
+		for _, c := range cases {
 			t.Run(order+"/"+c.name, func(t *testing.T) {
 				out, err := exec.Command(py, driver, zdot, c.text).CombinedOutput()
 				if err != nil {

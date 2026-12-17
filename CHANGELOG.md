@@ -10,6 +10,18 @@ constant, the newest entry below and a tag on HEAD in agreement.
 
 ## [Unreleased]
 
+## [4.25.0] - 2026-12-17
+
+### Changed
+
+- **zsh completion starts zsh's completion system when nothing has.**
+  A stock `~/.zshrc` (a new Mac's is empty) never runs `compinit`, so
+  Tab did nothing but print a hint. If `compdef` is still missing at the
+  first prompt, the script now runs `compinit -i`, which skips an
+  insecure `$fpath` directory instead of stopping to ask about it. A
+  `~/.zshrc` that runs compinit itself, before or after the eval, is
+  unchanged.
+
 ## [4.24.0] - 2026-12-17
 
 ### Added
