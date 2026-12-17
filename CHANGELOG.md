@@ -10,6 +10,24 @@ constant, the newest entry below and a tag on HEAD in agreement.
 
 ## [Unreleased]
 
+## [4.24.0] - 2026-12-17
+
+### Added
+
+- **zsh completion**: `prog -completion-script zsh` (and
+  `GenerateZshCompletionScript`) writes a zsh script, the twin of the
+  bash one. Tab calls `prog -complete` with the current command's words,
+  completes inside a `<(…)` and collapses a finished one to the same
+  placeholder bash uses. It works evaluated before or after `compinit`
+  (it registers at the first prompt when `compdef` is not there yet) and
+  says so when `compinit` never runs. Evaluated in bash it refuses and
+  names the bash form. `-completion-script bash` is the explicit form of
+  the default; another shell name is an error.
+- **`CompletionContext.Line`**: the line up to the cursor, which the zsh
+  script passes to `-complete` in `AUTOCLI_LINE` (`LineEnv`) and
+  `CompleteWithContext` takes as a seed. A completer can see the
+  pipeline its command sits in; under bash it is empty.
+
 ## [4.23.2] - 2026-11-24
 
 ### Fixed

@@ -220,7 +220,7 @@ func (cmd *Command) handleCompletionTo(args []string, w io.Writer) error {
 	}
 
 	// Get completions
-	completions, err := cmd.complete(compArgs, pos, completionSeed{})
+	completions, err := cmd.complete(compArgs, pos, completionSeed{line: os.Getenv(LineEnv)})
 	if err != nil {
 		return err
 	}
@@ -255,8 +255,9 @@ func (cmd *Command) Complete(args []string, pos int) ([]string, error) {
 // CompleteWithContext is like Complete, but lets the caller seed the
 // CompletionContext with values the engine cannot derive from argv:
 // UpstreamFields (the schema flowing in from an upstream pipeline
-// stage) and State (the host service's runtime state, mirroring
-// Context.State on the execution path). All other fields of seed are
+// stage), State (the host service's runtime state, mirroring
+// Context.State on the execution path) and Line (the line up to the
+// cursor, as the zsh script passes it). All other fields of seed are
 // ignored — the engine populates them from args/pos. The seeded
 // values reach every completer the engine dispatches to, including
 // those on leaf subcommands.
@@ -264,6 +265,7 @@ func (cmd *Command) CompleteWithContext(args []string, pos int, seed CompletionC
 	return cmd.complete(args, pos, completionSeed{
 		upstreamFields: seed.UpstreamFields,
 		state:          seed.State,
+		line:           seed.Line,
 	})
 }
 
@@ -274,12 +276,14 @@ func (cmd *Command) CompleteWithContext(args []string, pos int, seed CompletionC
 type completionSeed struct {
 	upstreamFields []string
 	state          any
+	line           string
 }
 
 // apply copies the seeded fields onto an engine-built context.
 func (s completionSeed) apply(ctx *CompletionContext) {
 	ctx.UpstreamFields = s.upstreamFields
 	ctx.State = s.state
+	ctx.Line = s.line
 }
 
 // complete generates completions for a given position

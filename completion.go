@@ -37,6 +37,13 @@ type CompletionContext struct {
 	// argv alone.
 	UpstreamFields []string // field names flowing in from upstream (e.g. a prior pipeline stage)
 	State          any      // host-service state, the completion-time analogue of Context.State
+
+	// Line is the shell's command line up to the cursor, when the shell
+	// can give it: the zsh completion script passes it (LineEnv) to
+	// -complete, so a completer can see the pipeline the command sits
+	// in. Empty under bash, whose completion sees only the current
+	// command, and for in-process callers unless they seed it.
+	Line string
 }
 
 // CompletionFunc is a function-based completer

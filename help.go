@@ -192,6 +192,8 @@ func (cmd *Command) generateHelpWithSubcommands(embedded bool) string {
 		sb.WriteString("SHELL COMPLETION:\n")
 		sb.WriteString("    To enable tab completion, add to your ~/.bashrc:\n")
 		sb.WriteString(fmt.Sprintf("        eval \"$(%s -completion-script)\"\n", cmd.name))
+		sb.WriteString("    or, in zsh, to your ~/.zshrc after compinit:\n")
+		sb.WriteString(fmt.Sprintf("        eval \"$(%s -completion-script zsh)\"\n", cmd.name))
 	}
 
 	return sb.String()

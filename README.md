@@ -1,6 +1,6 @@
 # autocli
 
-A powerful, automatic CLI framework for Go that builds sophisticated command-line applications with **git/docker/kubectl-style subcommands**, advanced flag parsing, clause-based argument grouping, auto-generated help/man pages, and intelligent bash completion.
+A powerful, automatic CLI framework for Go that builds sophisticated command-line applications with **git/docker/kubectl-style subcommands**, advanced flag parsing, clause-based argument grouping, auto-generated help/man pages, and intelligent bash and zsh completion.
 
 > **Note**: Renamed from `completionflags` to better reflect the comprehensive feature set. This is v3.0.0 with a new module path.
 
@@ -283,7 +283,7 @@ Handler(func(ctx *cf.Context) error {
 })
 ```
 
-### Enable Bash Completion
+### Enable bash Completion
 
 ```bash
 # Add to ~/.bashrc or run manually
@@ -294,6 +294,18 @@ myapp -i<TAB>              # completes to -input
 myapp -input <TAB>         # shows *.{json,yaml,xml} files
 myapp -format <TAB>        # shows: json yaml xml
 ```
+
+### Enable zsh Completion
+
+```zsh
+# Add to ~/.zshrc (before or after compinit; it registers once compinit has run)
+eval "$(myapp -completion-script zsh)"
+```
+
+zsh hands the program the whole line up to the cursor as well: a
+completer finds it in `CompletionContext.Line` (bash's completion sees
+only the current command, so under bash it is empty). A program in a
+pipeline can use it to complete from what flows in.
 
 ## Drive Your CLI From Anywhere
 

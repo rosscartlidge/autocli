@@ -49,7 +49,18 @@ func (cmd *Command) ExecuteWith(args []string, base *Context) error {
 			}
 			return cmd.handleHelpAtTo(args[1:], base.Stdout())
 		case "-completion-script":
-			fmt.Fprint(base.Stdout(), cmd.GenerateCompletionScript())
+			shell := "bash"
+			if len(args) > 1 {
+				shell = args[1]
+			}
+			switch shell {
+			case "bash":
+				fmt.Fprint(base.Stdout(), cmd.GenerateCompletionScript())
+			case "zsh":
+				fmt.Fprint(base.Stdout(), cmd.GenerateZshCompletionScript())
+			default:
+				return fmt.Errorf("-completion-script: unknown shell %q (bash, zsh)", shell)
+			}
 			return nil
 		case "-spec-json":
 			return cmd.WriteSpecJSON(base.Stdout())
