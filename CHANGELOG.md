@@ -10,6 +10,20 @@ constant, the newest entry below and a tag on HEAD in agreement.
 
 ## [Unreleased]
 
+## [4.26.0] - 2026-12-20
+
+### Added
+
+- **`Command.WithoutFlag(args, name)`: a command line without one flag,
+  read the way the parser reads it.** It removes each occurrence of the
+  flag (any of its names, either prefix) with its arguments, and keeps
+  every word spelled like it that is something else: another flag's
+  argument (`-if name eq -generate`), an `-arg` VALUE, anything after
+  `--`. It runs nothing and returns no error; args the parser would
+  refuse are walked as far as they go. ssql used to drop every word equal
+  to its `-generate` flag when recording a stage, which lost a value
+  spelled that way.
+
 ## [4.25.0] - 2026-12-17
 
 ### Changed

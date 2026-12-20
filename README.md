@@ -474,6 +474,12 @@ myapp include -arg name -arg -generate  # two positionals
 
 See [doc/USAGE.md](doc/USAGE.md#positional-arguments-as-flags--arg-value).
 
+A flag's own arguments are taken by arity too, so `-if name eq -generate`
+compares with the text `-generate`. A program that records its command line
+without a mode flag removes it with `cmd.WithoutFlag(args, "-generate")`,
+which reads the words as the parser does and keeps a flag's argument, an
+`-arg` VALUE and anything after `--` that is spelled like the flag.
+
 ## Built-in Completers
 
 ### FileCompleter
